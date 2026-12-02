@@ -147,6 +147,8 @@ test('anotação sigilosa da neuropsicologia: só a autora lê e grava', async (
 test('registro retroativo: até 30 dias; além disso só com liberação temporária da administração', async () => {
   const dias = n => Timestamp.fromMillis(Date.now() - n * 86400000);
   await assertSucceeds(loteAtendimento(db('fono'), 'fono', { id: 'r20', data: dias(20) }).commit());
+  // 30º dia em qualquer horário (a tela conta por dia, não por 30 x 24h)
+  await assertSucceeds(loteAtendimento(db('fono'), 'fono', { id: 'r30', data: dias(30.6) }).commit());
   await assertFails(loteAtendimento(db('fono'), 'fono', { id: 'r40', data: dias(40) }).commit());
   const lib = (f, uid, extra = {}) => setDoc(doc(f, 'config', 'retroativo'), { desde: dias(200), liberado_ate: Timestamp.fromMillis(Date.now() + 7 * 86400000), por: uid, por_nome: 'Admin', em: serverTimestamp(), ...extra });
   await assertFails(lib(db('fono'), 'fono'));     // especialista não libera

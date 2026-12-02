@@ -231,10 +231,11 @@ service cloud.firestore {
     }
     function versaoGravada(id, v) { return existsAfter(doc('atendimentos_versoes', id + '_' + string(v))); }
 
-    // Registro de atendimento: até 30 dias atrás. Além disso, só com liberação temporária
+    // Registro de atendimento: até 30 dias atrás (contados por dia, como na tela: margem de 31 x 24h
+    // para aceitar qualquer horário do 30º dia). Além disso, só com liberação temporária
     // da administração (config/retroativo: desde quando e até que prazo).
     function registroNoPrazo(t) {
-      return t >= request.time - duration.value(30, 'd')
+      return t >= request.time - duration.value(31, 'd')
         || (exists(doc('config', 'retroativo'))
           && get(doc('config', 'retroativo')).data.liberado_ate > request.time
           && t >= get(doc('config', 'retroativo')).data.desde);
